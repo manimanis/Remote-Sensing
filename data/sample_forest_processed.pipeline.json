@@ -1,0 +1,15 @@
+{
+  "pipeline_version": "2.0.0",
+  "input_path": "",
+  "output_path": "",
+  "width": 256,
+  "height": 256,
+  "band_count": 3,
+  "calibration_mode": "none",
+  "atmospheric_mode": "dos1",
+  "elapsed_ms": 20.3009,
+  "output_checksum_fnv64": "c4bd55a334d2d638",
+  "applied_filters": ["denoise:bilateral,1,1.2,15", "spectral_norm:minmax,0,255", "clahe:8,8,2.2", "sharpen:0.7,1.0"],
+  "input_means": [148.76783, 161.00691, 154.74801],
+  "output_means": [119.95715, 128.99105, 118.34004]
+}

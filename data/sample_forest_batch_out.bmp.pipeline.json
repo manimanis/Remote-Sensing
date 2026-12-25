@@ -1,0 +1,15 @@
+{
+  "pipeline_version": "2.0.0",
+  "input_path": "data/sample_forest_raw.bmp",
+  "output_path": "data/sample_forest_batch_out.bmp",
+  "width": 256,
+  "height": 256,
+  "band_count": 3,
+  "calibration_mode": "none",
+  "atmospheric_mode": "dos1",
+  "elapsed_ms": 17.8979,
+  "output_checksum_fnv64": "1e1c888dfc8f24eb",
+  "applied_filters": ["denoise:bilateral,1,1.2,15", "spectral_norm:minmax,0,255", "clahe:8,8,2.2", "sharpen:0.7,1.0"],
+  "input_means": [148.76411, 161.00122, 154.74284],
+  "output_means": [119.91808, 129.093, 118.33615]
+}

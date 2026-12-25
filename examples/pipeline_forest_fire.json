@@ -1,0 +1,13 @@
+{
+  "input": "data/sample_forest_raw.bmp",
+  "output": "data/sample_forest_batch_out.bmp",
+  "calibration": "none",
+  "atmospheric": "dos1",
+  "dark_percentile": 1.0,
+  "filters": [
+    "denoise:bilateral,1,1.2,15",
+    "spectral_norm:minmax,0,255",
+    "clahe:8,8,2.2",
+    "sharpen:0.7,1.0"
+  ]
+}

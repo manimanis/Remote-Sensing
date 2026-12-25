@@ -1,0 +1,7 @@
+build/
+build_local/
+*.user
+*.suo
+*.log
+.vs/
+.vscode/

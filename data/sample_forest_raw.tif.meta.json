@@ -1,0 +1,53 @@
+{
+  "sensor": "Sentinel-2A-Synthetic",
+  "acquisition_date": "2026-06-21T10:15:00Z",
+  "product_id": "S2A_SYNTH_FOREST_FIRE_20260621",
+  "units": "DN",
+  "sun_elevation_deg": 54,
+  "cloud_cover_percent": 0,
+  "earth_sun_distance_au": 1,
+  "nodata": null,
+  "projection": {
+    "epsg_code": 32631,
+    "crs_name": "WGS 84 / UTM zone 31N",
+    "authority": "EPSG",
+    "proj_string": "+proj=utm +zone=31 +datum=WGS84 +units=m +no_defs"
+  },
+  "transform": {
+    "origin_x": 512000,
+    "origin_y": 4815000,
+    "pixel_size_x": 10,
+    "pixel_size_y": -10,
+    "rotation_x": 0,
+    "rotation_y": 0
+  },
+  "bands": [
+    {
+      "name": "Red",
+      "type": "Red",
+      "center_wavelength_nm": 665,
+      "bandwidth_nm": 30,
+      "radiometric_gain": 1,
+      "radiometric_offset": 0,
+      "solar_irradiance": 1538
+    },
+    {
+      "name": "Green",
+      "type": "Green",
+      "center_wavelength_nm": 560,
+      "bandwidth_nm": 35,
+      "radiometric_gain": 1,
+      "radiometric_offset": 0,
+      "solar_irradiance": 1826
+    },
+    {
+      "name": "Blue",
+      "type": "Blue",
+      "center_wavelength_nm": 490,
+      "bandwidth_nm": 65,
+      "radiometric_gain": 1,
+      "radiometric_offset": 0,
+      "solar_irradiance": 1959
+    }
+  ]
+}

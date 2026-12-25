@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  build-and-test:
+    name: Build & Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libtiff-dev libgtest-dev qt6-base-dev
+
+      - name: Configure CMake
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRMT_BUILD_TESTS=ON -DRMT_BUILD_EXAMPLES=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Run unit and integration tests
+        run: ctest --test-dir build --output-on-failure -C Release
+
+      - name: Generate samples and smoke-test CLI
+        if: runner.os == 'Linux'
+        run: |
+          ./build/generate_samples
+          ./build/rmtsensing_cli --list-filters
+          ./build/rmtsensing_cli --config examples/pipeline_forest_fire.json
+          ./build/rmtsensing_cli --info data/sample_forest_raw.tif
+          ./build/rmtsensing_cli --compare data/sample_forest_raw.bmp data/sample_forest_processed.bmp
+
+  code-quality:
+    name: Format & Static Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install linters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format cppcheck
+
+      - name: Check formatting (clang-format)
+        run: |
+          find core cli app tests examples -name '*.cpp' -o -name '*.hpp' | xargs clang-format --dry-run --Werror
+
+      - name: Static analysis (cppcheck)
+        run: |
+          cppcheck --enable=warning,performance,portability --std=c++20 --error-exitcode=1 \
+            -I core/include core/src cli/rmtsensing_cli.cpp
