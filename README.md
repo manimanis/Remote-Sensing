@@ -57,6 +57,7 @@ Options CMake :
 
 ## Documentation
 
+- [Tutoriel d'utilisation étape par étape](docs/TUTORIAL.md)
 - [Guide d'utilisation complet](docs/USAGE.md)
 - [Guide de migration MFC → Qt 6](docs/MIGRATION_MFC_TO_QT.md)
 - [Journal des modifications (v2.0.0)](CHANGELOG.md)
