@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -308,10 +309,12 @@ SatelliteImage load_geotiff(const std::string& path) {
                 const std::size_t idx = static_cast<std::size_t>(c) * spp + b;
                 float val = 0.0f;
                 if (bps == 32 && sample_fmt == SAMPLEFORMAT_IEEEFP) {
-                    val = reinterpret_cast<const float*>(line.data())[idx];
+                    std::memcpy(&val, line.data() + idx * sizeof(float), sizeof(float));
                 } else if (bps == 16) {
-                    val = static_cast<float>(
-                        reinterpret_cast<const std::uint16_t*>(line.data())[idx]);
+                    std::uint16_t raw = 0;
+                    std::memcpy(&raw, line.data() + idx * sizeof(std::uint16_t),
+                                sizeof(std::uint16_t));
+                    val = static_cast<float>(raw);
                 } else {
                     val = static_cast<float>(line[idx]);
                 }

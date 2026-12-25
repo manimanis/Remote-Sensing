@@ -76,8 +76,8 @@ class ProcessingPipeline {
   public:
     ProcessingPipeline() = default;
 
-    ProcessingPipeline& set_calibration(CalibrationConfig cfg);
-    ProcessingPipeline& set_atmospheric_correction(AtmosphericCorrectionConfig cfg);
+    ProcessingPipeline& set_calibration(const CalibrationConfig& cfg);
+    ProcessingPipeline& set_atmospheric_correction(const AtmosphericCorrectionConfig& cfg);
     ProcessingPipeline& add_filter(std::unique_ptr<ImageFilter> filter);
     ProcessingPipeline& add_filter_spec(const std::string& spec);
     ProcessingPipeline& clear_filters();

@@ -163,13 +163,13 @@ SatelliteImage apply_atmospheric_correction(const SatelliteImage& input,
     return out;
 }
 
-ProcessingPipeline& ProcessingPipeline::set_calibration(CalibrationConfig cfg) {
+ProcessingPipeline& ProcessingPipeline::set_calibration(const CalibrationConfig& cfg) {
     calibration_ = cfg;
     return *this;
 }
 
 ProcessingPipeline&
-ProcessingPipeline::set_atmospheric_correction(AtmosphericCorrectionConfig cfg) {
+ProcessingPipeline::set_atmospheric_correction(const AtmosphericCorrectionConfig& cfg) {
     atmospheric_ = cfg;
     return *this;
 }
