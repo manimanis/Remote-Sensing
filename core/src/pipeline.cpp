@@ -17,16 +17,16 @@ constexpr double kPi = 3.14159265358979323846;
 
 std::string mode_to_string(CalibrationConfig::Mode mode) {
     switch (mode) {
-        case CalibrationConfig::Mode::Radiance: return "radiance";
-        case CalibrationConfig::Mode::ToaReflectance: return "toa_reflectance";
-        default: return "none";
+    case CalibrationConfig::Mode::Radiance: return "radiance";
+    case CalibrationConfig::Mode::ToaReflectance: return "toa_reflectance";
+    default: return "none";
     }
 }
 
 std::string mode_to_string(AtmosphericCorrectionConfig::Mode mode) {
     switch (mode) {
-        case AtmosphericCorrectionConfig::Mode::DarkObjectSubtraction: return "dos1";
-        default: return "none";
+    case AtmosphericCorrectionConfig::Mode::DarkObjectSubtraction: return "dos1";
+    default: return "none";
     }
 }
 
@@ -70,7 +70,8 @@ std::optional<double> find_json_num(const std::string& content, const std::strin
     }
 }
 
-std::vector<std::string> find_json_string_array(const std::string& content, const std::string& key) {
+std::vector<std::string> find_json_string_array(const std::string& content,
+                                                const std::string& key) {
     std::vector<std::string> out;
     const std::string needle = "\"" + key + "\"";
     auto pos = content.find(needle);
@@ -103,7 +104,8 @@ SatelliteImage apply_calibration(const SatelliteImage& input, const CalibrationC
     SatelliteImage out = input;
     out.ensure_default_band_metadata();
     const std::size_t n = out.pixel_count();
-    const double sun_elev_rad = std::clamp(out.metadata().sun_elevation_deg, 5.0, 90.0) * kPi / 180.0;
+    const double sun_elev_rad =
+        std::clamp(out.metadata().sun_elevation_deg, 5.0, 90.0) * kPi / 180.0;
     const double sin_sun = std::sin(sun_elev_rad);
     const double d2 = out.metadata().earth_sun_distance_au * out.metadata().earth_sun_distance_au;
 
@@ -111,7 +113,8 @@ SatelliteImage apply_calibration(const SatelliteImage& input, const CalibrationC
         const auto& bm = out.metadata().bands[b];
         float* ptr = out.band_data(b);
         for (std::size_t i = 0; i < n; ++i) {
-            const double rad = bm.radiometric_gain * static_cast<double>(ptr[i]) + bm.radiometric_offset;
+            const double rad =
+                bm.radiometric_gain * static_cast<double>(ptr[i]) + bm.radiometric_offset;
             if (cfg.mode == CalibrationConfig::Mode::Radiance) {
                 ptr[i] = static_cast<float>(std::max(0.0, rad));
             } else {
@@ -119,7 +122,8 @@ SatelliteImage apply_calibration(const SatelliteImage& input, const CalibrationC
                 if (bm.solar_irradiance > 0.0) {
                     rho = (rad * kPi * d2) / (bm.solar_irradiance * sin_sun);
                 } else {
-                    rho = bm.reflectance_scale * static_cast<double>(ptr[i]) + bm.reflectance_offset;
+                    rho =
+                        bm.reflectance_scale * static_cast<double>(ptr[i]) + bm.reflectance_offset;
                 }
                 if (cfg.clamp_unit_range) {
                     rho = std::clamp(rho, 0.0, 1.0);
@@ -129,7 +133,8 @@ SatelliteImage apply_calibration(const SatelliteImage& input, const CalibrationC
         }
     }
 
-    out.metadata().units = (cfg.mode == CalibrationConfig::Mode::Radiance) ? "radiance" : "reflectance";
+    out.metadata().units =
+        (cfg.mode == CalibrationConfig::Mode::Radiance) ? "radiance" : "reflectance";
     return out;
 }
 
@@ -145,8 +150,8 @@ SatelliteImage apply_atmospheric_correction(const SatelliteImage& input,
         float* ptr = out.band_data(b);
         std::vector<float> vals(ptr, ptr + n);
         const double p = std::clamp(cfg.dark_percentile, 0.0, 100.0) / 100.0;
-        const std::size_t idx = static_cast<std::size_t>(
-            std::lround(p * static_cast<double>(n - 1)));
+        const std::size_t idx =
+            static_cast<std::size_t>(std::lround(p * static_cast<double>(n - 1)));
         std::nth_element(vals.begin(), vals.begin() + static_cast<std::ptrdiff_t>(idx), vals.end());
         const double haze = static_cast<double>(vals[idx]);
 
@@ -163,7 +168,8 @@ ProcessingPipeline& ProcessingPipeline::set_calibration(CalibrationConfig cfg) {
     return *this;
 }
 
-ProcessingPipeline& ProcessingPipeline::set_atmospheric_correction(AtmosphericCorrectionConfig cfg) {
+ProcessingPipeline&
+ProcessingPipeline::set_atmospheric_correction(AtmosphericCorrectionConfig cfg) {
     atmospheric_ = cfg;
     return *this;
 }
@@ -266,11 +272,14 @@ PipelineConfig ProcessingPipeline::load_config_json(const std::string& json_path
     if (auto v = find_json_str(c, "input")) cfg.input_path = *v;
     if (auto v = find_json_str(c, "output")) cfg.output_path = *v;
     if (auto v = find_json_str(c, "calibration")) {
-        if (*v == "radiance") cfg.calibration.mode = CalibrationConfig::Mode::Radiance;
-        else if (*v == "toa_reflectance") cfg.calibration.mode = CalibrationConfig::Mode::ToaReflectance;
+        if (*v == "radiance")
+            cfg.calibration.mode = CalibrationConfig::Mode::Radiance;
+        else if (*v == "toa_reflectance")
+            cfg.calibration.mode = CalibrationConfig::Mode::ToaReflectance;
     }
     if (auto v = find_json_str(c, "atmospheric")) {
-        if (*v == "dos1") cfg.atmospheric.mode = AtmosphericCorrectionConfig::Mode::DarkObjectSubtraction;
+        if (*v == "dos1")
+            cfg.atmospheric.mode = AtmosphericCorrectionConfig::Mode::DarkObjectSubtraction;
     }
     if (auto v = find_json_num(c, "dark_percentile")) cfg.atmospheric.dark_percentile = *v;
     cfg.filter_specs = find_json_string_array(c, "filters");
@@ -294,7 +303,8 @@ void ProcessingPipeline::save_report_json(const PipelineReport& r, const std::st
     out << "  \"output_checksum_fnv64\": \"" << r.output_checksum_fnv64 << "\",\n";
     out << "  \"applied_filters\": [";
     for (std::size_t i = 0; i < r.applied_filters.size(); ++i) {
-        out << "\"" << r.applied_filters[i] << "\"" << (i + 1 < r.applied_filters.size() ? ", " : "");
+        out << "\"" << r.applied_filters[i] << "\""
+            << (i + 1 < r.applied_filters.size() ? ", " : "");
     }
     out << "],\n";
     out << "  \"input_means\": [";

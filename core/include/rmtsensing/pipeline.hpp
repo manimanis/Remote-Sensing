@@ -15,8 +15,8 @@ namespace rmtsensing {
 struct CalibrationConfig {
     enum class Mode {
         None,
-        Radiance,       ///< L = gain * DN + offset
-        ToaReflectance  ///< rho = (gain * DN + offset) * pi * d^2 / (ESUN * sin(sun_elev))
+        Radiance,      ///< L = gain * DN + offset
+        ToaReflectance ///< rho = (gain * DN + offset) * pi * d^2 / (ESUN * sin(sun_elev))
     };
     Mode mode = Mode::None;
     bool clamp_unit_range = true;
@@ -26,7 +26,7 @@ struct CalibrationConfig {
 struct AtmosphericCorrectionConfig {
     enum class Mode {
         None,
-        DarkObjectSubtraction  ///< DOS1 : soustrait le percentile bas (haze) par bande
+        DarkObjectSubtraction ///< DOS1 : soustrait le percentile bas (haze) par bande
     };
     Mode mode = Mode::None;
     double dark_percentile = 1.0;
@@ -73,7 +73,7 @@ SatelliteImage apply_atmospheric_correction(const SatelliteImage& input,
 
 /// Pipeline complet reproductible.
 class ProcessingPipeline {
-public:
+  public:
     ProcessingPipeline() = default;
 
     ProcessingPipeline& set_calibration(CalibrationConfig cfg);
@@ -82,7 +82,8 @@ public:
     ProcessingPipeline& add_filter_spec(const std::string& spec);
     ProcessingPipeline& clear_filters();
 
-    /// Execute les etapes calibration -> correction atmospherique -> filtres sur une image en memoire.
+    /// Execute les etapes calibration -> correction atmospherique -> filtres sur une image en
+    /// memoire.
     SatelliteImage run(const SatelliteImage& input, PipelineReport* report = nullptr) const;
 
     /// Execute le pipeline complet : chargement -> traitement -> export (+ manifeste JSON).
@@ -94,7 +95,7 @@ public:
     /// Sauvegarde un rapport d'execution en JSON pour reproductibilite.
     static void save_report_json(const PipelineReport& report, const std::string& json_path);
 
-private:
+  private:
     CalibrationConfig calibration_;
     AtmosphericCorrectionConfig atmospheric_;
     std::vector<std::unique_ptr<ImageFilter>> filters_;

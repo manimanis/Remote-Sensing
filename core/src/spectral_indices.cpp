@@ -8,9 +8,7 @@ namespace rmtsensing {
 
 namespace {
 
-inline float lerp(float a, float b, float t) {
-    return a + (b - a) * t;
-}
+inline float lerp(float a, float b, float t) { return a + (b - a) * t; }
 
 void write_rgb(SatelliteImage& out, std::size_t r, std::size_t c, float rv, float gv, float bv) {
     out.at(0, r, c) = std::clamp(rv, 0.0f, 255.0f);
@@ -20,10 +18,8 @@ void write_rgb(SatelliteImage& out, std::size_t r, std::size_t c, float rv, floa
 
 } // namespace
 
-SatelliteImage compute_normalized_difference(const SatelliteImage& image,
-                                             std::size_t band_a,
-                                             std::size_t band_b,
-                                             const std::string& index_name) {
+SatelliteImage compute_normalized_difference(const SatelliteImage& image, std::size_t band_a,
+                                             std::size_t band_b, const std::string& index_name) {
     if (band_a >= image.band_count() || band_b >= image.band_count()) {
         throw std::out_of_range("Indice de bande invalide pour le calcul de " + index_name);
     }
@@ -55,26 +51,22 @@ SatelliteImage compute_normalized_difference(const SatelliteImage& image,
     return out;
 }
 
-SatelliteImage compute_ndvi(const SatelliteImage& image,
-                            std::size_t red_band,
+SatelliteImage compute_ndvi(const SatelliteImage& image, std::size_t red_band,
                             std::size_t nir_band) {
     return compute_normalized_difference(image, nir_band, red_band, "NDVI");
 }
 
-SatelliteImage compute_ndwi(const SatelliteImage& image,
-                            std::size_t green_band,
+SatelliteImage compute_ndwi(const SatelliteImage& image, std::size_t green_band,
                             std::size_t nir_band) {
     return compute_normalized_difference(image, green_band, nir_band, "NDWI");
 }
 
-SatelliteImage compute_nbr(const SatelliteImage& image,
-                           std::size_t nir_band,
+SatelliteImage compute_nbr(const SatelliteImage& image, std::size_t nir_band,
                            std::size_t swir2_band) {
     return compute_normalized_difference(image, nir_band, swir2_band, "NBR");
 }
 
-SatelliteImage colorize_index(const SatelliteImage& index_image,
-                              SpectralIndexType type) {
+SatelliteImage colorize_index(const SatelliteImage& index_image, SpectralIndexType type) {
     if (index_image.empty()) return index_image;
     const std::size_t w = index_image.width();
     const std::size_t h = index_image.height();
@@ -127,11 +119,10 @@ SatelliteImage colorize_index(const SatelliteImage& index_image,
     return rgb;
 }
 
-SatelliteImage compose_false_color(const SatelliteImage& image,
-                                   std::size_t r_band,
-                                   std::size_t g_band,
-                                   std::size_t b_band) {
-    if (r_band >= image.band_count() || g_band >= image.band_count() || b_band >= image.band_count()) {
+SatelliteImage compose_false_color(const SatelliteImage& image, std::size_t r_band,
+                                   std::size_t g_band, std::size_t b_band) {
+    if (r_band >= image.band_count() || g_band >= image.band_count() ||
+        b_band >= image.band_count()) {
         throw std::out_of_range("Indice de bande invalide pour la composition coloree.");
     }
     SatelliteImage out(image.width(), image.height(), 3);

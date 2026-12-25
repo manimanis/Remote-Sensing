@@ -37,7 +37,8 @@ TEST(Filters, LegacyLogExpAndPiecewiseWork) {
     const auto src = make_gradient_scene();
     const auto log_out = LogarithmicExpansionFilter(1, 1, 255, 255).apply(src);
     const auto exp_out = ExponentialExpansionFilter(1, 1, 255, 255).apply(src);
-    const auto pw_out = PiecewiseLinearExpansionFilter({{0, 0}, {80, 120}, {180, 200}, {255, 255}}).apply(src);
+    const auto pw_out =
+        PiecewiseLinearExpansionFilter({{0, 0}, {80, 120}, {180, 200}, {255, 255}}).apply(src);
     EXPECT_GT(log_out.compute_band_stats(0).mean, src.compute_band_stats(0).mean);
     EXPECT_LE(exp_out.compute_band_stats(0).mean, src.compute_band_stats(0).mean);
     EXPECT_TRUE(pw_out.same_geometry(src));
@@ -87,12 +88,14 @@ TEST(Filters, DenoiseReducesImpulseNoise) {
 
 TEST(Filters, SpectralNormalizationModes) {
     const auto src = make_gradient_scene(20, 20);
-    const auto mm = SpectralNormalizationFilter(SpectralNormalizationFilter::Mode::MinMax, 0.0, 1.0).apply(src);
+    const auto mm =
+        SpectralNormalizationFilter(SpectralNormalizationFilter::Mode::MinMax, 0.0, 1.0).apply(src);
     const auto sm = mm.compute_band_stats(0);
     EXPECT_NEAR(sm.min, 0.0, 1e-4);
     EXPECT_NEAR(sm.max, 1.0, 1e-4);
 
-    const auto zs = SpectralNormalizationFilter(SpectralNormalizationFilter::Mode::ZScore).apply(src);
+    const auto zs =
+        SpectralNormalizationFilter(SpectralNormalizationFilter::Mode::ZScore).apply(src);
     const auto sz = zs.compute_band_stats(0);
     EXPECT_NEAR(sz.mean, 0.0, 1e-4);
     EXPECT_NEAR(sz.stddev, 1.0, 1e-4);

@@ -9,17 +9,17 @@ namespace rmtsensing::gui {
 /// Widget d'affichage d'histogramme RGB et cumule (remplace PictureHistogrammeView MFC).
 class HistogramWidget final : public QWidget {
     Q_OBJECT
-public:
+  public:
     explicit HistogramWidget(QWidget* parent = nullptr);
 
     void setImage(const SatelliteImage& image);
     void setShowCumulative(bool show);
     void setChannelMask(bool red, bool green, bool blue);
 
-protected:
+  protected:
     void paintEvent(QPaintEvent* event) override;
 
-private:
+  private:
     SatelliteImage::Histogram hist_r_;
     SatelliteImage::Histogram hist_g_;
     SatelliteImage::Histogram hist_b_;

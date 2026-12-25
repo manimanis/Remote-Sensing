@@ -65,7 +65,8 @@ void HistogramWidget::paintEvent(QPaintEvent*) {
     auto draw_channel = [&](const SatelliteImage::Histogram& h, const QColor& color) {
         const auto& series = show_cumulative_ ? h.cumulative : h.counts;
         const auto max_it = std::max_element(series.begin(), series.end());
-        const double max_v = (max_it != series.end() && *max_it > 0) ? static_cast<double>(*max_it) : 1.0;
+        const double max_v =
+            (max_it != series.end() && *max_it > 0) ? static_cast<double>(*max_it) : 1.0;
 
         QPainterPath path;
         for (std::size_t i = 0; i < series.size(); ++i) {
@@ -73,8 +74,10 @@ void HistogramWidget::paintEvent(QPaintEvent*) {
             const double ty = static_cast<double>(series[i]) / max_v;
             const double px = plot.left() + tx * plot.width();
             const double py = plot.bottom() - ty * plot.height();
-            if (i == 0) path.moveTo(px, py);
-            else path.lineTo(px, py);
+            if (i == 0)
+                path.moveTo(px, py);
+            else
+                path.lineTo(px, py);
         }
         p.setPen(QPen(color, 1.5));
         p.drawPath(path);

@@ -21,10 +21,10 @@ class ImageViewerWidget;
 /// Fenetre principale Qt 6 remplacant l'architecture MDI MFC (RmtSensingFrame/View/Doc).
 class MainWindow final : public QMainWindow {
     Q_OBJECT
-public:
+  public:
     explicit MainWindow(QWidget* parent = nullptr);
 
-private slots:
+  private slots:
     void openImage();
     void saveImage();
     void restoreOriginal();
@@ -41,7 +41,7 @@ private slots:
     void updateHistogramDisplay();
     void onPixelHovered(int col, int row, bool inside);
 
-private:
+  private:
     void setupUi();
     void setupMenus();
     void pushState(const SatelliteImage& next);

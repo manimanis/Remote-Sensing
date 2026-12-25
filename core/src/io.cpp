@@ -52,20 +52,24 @@ std::string to_lower(std::string s) {
     return s;
 }
 
-std::string sidecar_path_for(const std::string& image_path) {
-    return image_path + ".meta.json";
-}
+std::string sidecar_path_for(const std::string& image_path) { return image_path + ".meta.json"; }
 
 std::string json_escape(const std::string& s) {
     std::string out;
     out.reserve(s.size() + 4);
     for (char ch : s) {
-        if (ch == '\\') out += "\\\\";
-        else if (ch == '"') out += "\\\"";
-        else if (ch == '\n') out += "\\n";
-        else if (ch == '\r') out += "\\r";
-        else if (ch == '\t') out += "\\t";
-        else out += ch;
+        if (ch == '\\')
+            out += "\\\\";
+        else if (ch == '"')
+            out += "\\\"";
+        else if (ch == '\n')
+            out += "\\n";
+        else if (ch == '\r')
+            out += "\\r";
+        else if (ch == '\t')
+            out += "\\t";
+        else
+            out += ch;
     }
     return out;
 }
@@ -99,7 +103,8 @@ std::optional<double> extract_json_number(const std::string& content, const std:
     pos = content.find(':', pos + needle.size());
     if (pos == std::string::npos) return std::nullopt;
     ++pos;
-    while (pos < content.size() && std::isspace(static_cast<unsigned char>(content[pos]))) ++pos;
+    while (pos < content.size() && std::isspace(static_cast<unsigned char>(content[pos])))
+        ++pos;
     if (pos >= content.size()) return std::nullopt;
     if (content.compare(pos, 4, "null") == 0) return std::nullopt;
     try {
@@ -198,7 +203,8 @@ void save_bmp(const SatelliteImage& img, const std::string& path) {
             row[c * 3 + 1] = rgb[idx + 1]; // G
             row[c * 3 + 2] = rgb[idx + 0]; // R
         }
-        out.write(reinterpret_cast<const char*>(row.data()), static_cast<std::streamsize>(row_bytes));
+        out.write(reinterpret_cast<const char*>(row.data()),
+                  static_cast<std::streamsize>(row_bytes));
     }
 }
 
@@ -223,7 +229,8 @@ SatelliteImage load_pnm(const std::string& path) {
     const std::size_t h = static_cast<std::size_t>(std::stoul(next_pnm_token(in)));
     const int max_val = std::stoi(next_pnm_token(in));
     in.get(); // un caractere d'espacement apres max_val
-    const float scale = (max_val > 0 && max_val != 255) ? (255.0f / static_cast<float>(max_val)) : 1.0f;
+    const float scale =
+        (max_val > 0 && max_val != 255) ? (255.0f / static_cast<float>(max_val)) : 1.0f;
 
     if (magic == "P5") {
         std::vector<std::uint8_t> buf(w * h);
@@ -263,11 +270,13 @@ void save_pnm(const SatelliteImage& img, const std::string& path, bool grayscale
         for (std::size_t i = 0; i < buf.size(); ++i) {
             buf[i] = static_cast<std::uint8_t>(std::lround(std::clamp(ptr[i], 0.0f, 255.0f)));
         }
-        out.write(reinterpret_cast<const char*>(buf.data()), static_cast<std::streamsize>(buf.size()));
+        out.write(reinterpret_cast<const char*>(buf.data()),
+                  static_cast<std::streamsize>(buf.size()));
     } else {
         out << "P6\n" << img.width() << " " << img.height() << "\n255\n";
         const auto rgb = img.to_rgb8(0.0f, 255.0f);
-        out.write(reinterpret_cast<const char*>(rgb.data()), static_cast<std::streamsize>(rgb.size()));
+        out.write(reinterpret_cast<const char*>(rgb.data()),
+                  static_cast<std::streamsize>(rgb.size()));
     }
 }
 
@@ -301,7 +310,8 @@ SatelliteImage load_geotiff(const std::string& path) {
                 if (bps == 32 && sample_fmt == SAMPLEFORMAT_IEEEFP) {
                     val = reinterpret_cast<const float*>(line.data())[idx];
                 } else if (bps == 16) {
-                    val = static_cast<float>(reinterpret_cast<const std::uint16_t*>(line.data())[idx]);
+                    val = static_cast<float>(
+                        reinterpret_cast<const std::uint16_t*>(line.data())[idx]);
                 } else {
                     val = static_cast<float>(line[idx]);
                 }
@@ -310,7 +320,8 @@ SatelliteImage load_geotiff(const std::string& path) {
         }
     }
 
-    // Lecture facultative des tags GeoTIFF de base (ModelPixelScaleTag 33550, ModelTiepointTag 33922, GeoKeyDirectoryTag 34735)
+    // Lecture facultative des tags GeoTIFF de base (ModelPixelScaleTag 33550, ModelTiepointTag
+    // 33922, GeoKeyDirectoryTag 34735)
     std::uint16_t count = 0;
     double* dptr = nullptr;
     if (TIFFGetField(tif, 33550, &count, &dptr) == 1 && count >= 2 && dptr) {
@@ -369,11 +380,7 @@ void save_geotiff(const SatelliteImage& img, const std::string& path) {
         const std::uint16_t epsg = static_cast<std::uint16_t>(img.metadata().projection.epsg_code);
         const std::uint16_t key_id = (epsg == 4326) ? 2048 : 3072;
         const std::uint16_t model_type = (epsg == 4326) ? 2 : 1;
-        std::uint16_t geokeys[12] = {
-            1, 1, 0, 2,
-            1024, 0, 1, model_type,
-            key_id, 0, 1, epsg
-        };
+        std::uint16_t geokeys[12] = {1, 1, 0, 2, 1024, 0, 1, model_type, key_id, 0, 1, epsg};
         TIFFSetField(tif, 34735, 12, geokeys);
     }
 
@@ -411,23 +418,18 @@ SatelliteImage load_image(const std::string& path, ImageFormat format) {
 
     SatelliteImage img;
     switch (format) {
-        case ImageFormat::GeoTIFF:
+    case ImageFormat::GeoTIFF:
 #ifdef RMT_HAS_LIBTIFF
-            img = load_geotiff(path);
-            break;
+        img = load_geotiff(path);
+        break;
 #else
-            throw std::runtime_error(
-                "Support GeoTIFF desactive (recompiler avec libtiff / RMT_HAS_LIBTIFF) : " + path);
+        throw std::runtime_error(
+            "Support GeoTIFF desactive (recompiler avec libtiff / RMT_HAS_LIBTIFF) : " + path);
 #endif
-        case ImageFormat::BMP:
-            img = load_bmp(path);
-            break;
-        case ImageFormat::PPM:
-        case ImageFormat::PGM:
-            img = load_pnm(path);
-            break;
-        default:
-            throw std::runtime_error("Format d'image inconnu : " + path);
+    case ImageFormat::BMP: img = load_bmp(path); break;
+    case ImageFormat::PPM:
+    case ImageFormat::PGM: img = load_pnm(path); break;
+    default: throw std::runtime_error("Format d'image inconnu : " + path);
     }
 
     img.metadata().source_path = path;
@@ -435,7 +437,8 @@ SatelliteImage load_image(const std::string& path, ImageFormat format) {
     if (std::filesystem::exists(meta_path)) {
         const GeoMetadata sidecar = load_metadata_json(meta_path);
         if (!sidecar.sensor.empty()) img.metadata().sensor = sidecar.sensor;
-        if (!sidecar.acquisition_date.empty()) img.metadata().acquisition_date = sidecar.acquisition_date;
+        if (!sidecar.acquisition_date.empty())
+            img.metadata().acquisition_date = sidecar.acquisition_date;
         if (!sidecar.product_id.empty()) img.metadata().product_id = sidecar.product_id;
         if (!sidecar.units.empty()) img.metadata().units = sidecar.units;
         img.metadata().sun_elevation_deg = sidecar.sun_elevation_deg;
@@ -449,8 +452,8 @@ SatelliteImage load_image(const std::string& path, ImageFormat format) {
     return img;
 }
 
-void save_image(const SatelliteImage& image, const std::string& path,
-                ImageFormat format, bool write_metadata_sidecar) {
+void save_image(const SatelliteImage& image, const std::string& path, ImageFormat format,
+                bool write_metadata_sidecar) {
     if (format == ImageFormat::Auto) {
         format = detect_image_format(path);
     }
@@ -461,25 +464,18 @@ void save_image(const SatelliteImage& image, const std::string& path,
     }
 
     switch (format) {
-        case ImageFormat::GeoTIFF:
+    case ImageFormat::GeoTIFF:
 #ifdef RMT_HAS_LIBTIFF
-            save_geotiff(image, path);
-            break;
+        save_geotiff(image, path);
+        break;
 #else
-            throw std::runtime_error(
-                "Support GeoTIFF desactive (recompiler avec libtiff / RMT_HAS_LIBTIFF) : " + path);
+        throw std::runtime_error(
+            "Support GeoTIFF desactive (recompiler avec libtiff / RMT_HAS_LIBTIFF) : " + path);
 #endif
-        case ImageFormat::BMP:
-            save_bmp(image, path);
-            break;
-        case ImageFormat::PPM:
-            save_pnm(image, path, false);
-            break;
-        case ImageFormat::PGM:
-            save_pnm(image, path, true);
-            break;
-        default:
-            throw std::runtime_error("Format de sortie inconnu : " + path);
+    case ImageFormat::BMP: save_bmp(image, path); break;
+    case ImageFormat::PPM: save_pnm(image, path, false); break;
+    case ImageFormat::PGM: save_pnm(image, path, true); break;
+    default: throw std::runtime_error("Format de sortie inconnu : " + path);
     }
 
     if (write_metadata_sidecar) {

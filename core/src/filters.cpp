@@ -11,16 +11,15 @@ namespace rmtsensing {
 
 namespace {
 
-inline double clamp_val(double v, double lo, double hi) {
-    return std::max(lo, std::min(hi, v));
-}
+inline double clamp_val(double v, double lo, double hi) { return std::max(lo, std::min(hi, v)); }
 
 double compute_percentile(std::vector<float> values, double percentile) {
     if (values.empty()) return 0.0;
     const double p = clamp_val(percentile, 0.0, 100.0) / 100.0;
-    const std::size_t idx = static_cast<std::size_t>(
-        std::lround(p * static_cast<double>(values.size() - 1)));
-    std::nth_element(values.begin(), values.begin() + static_cast<std::ptrdiff_t>(idx), values.end());
+    const std::size_t idx =
+        static_cast<std::size_t>(std::lround(p * static_cast<double>(values.size() - 1)));
+    std::nth_element(values.begin(), values.begin() + static_cast<std::ptrdiff_t>(idx),
+                     values.end());
     return static_cast<double>(values[idx]);
 }
 
@@ -36,11 +35,13 @@ std::vector<double> build_gaussian_kernel(double sigma, std::size_t& radius) {
         kernel[i] = w;
         sum += w;
     }
-    for (double& w : kernel) w /= sum;
+    for (double& w : kernel)
+        w /= sum;
     return kernel;
 }
 
-std::vector<float> convolve_gaussian_band(const float* src, std::size_t w, std::size_t h, double sigma) {
+std::vector<float> convolve_gaussian_band(const float* src, std::size_t w, std::size_t h,
+                                          double sigma) {
     std::size_t radius = 1;
     const auto kernel = build_gaussian_kernel(sigma, radius);
     std::vector<float> tmp(w * h, 0.0f);
@@ -92,8 +93,7 @@ std::vector<std::string> split(const std::string& s, char delim) {
 
 } // namespace
 
-SatelliteImage apply_lut(const SatelliteImage& input,
-                         const std::vector<LookUpTable>& luts,
+SatelliteImage apply_lut(const SatelliteImage& input, const std::vector<LookUpTable>& luts,
                          bool equal_channels) {
     if (luts.empty()) {
         throw std::invalid_argument("apply_lut: aucune LUT fournie.");
@@ -123,7 +123,8 @@ LookUpTable LinearExpansionFilter::build_lut(const ControlPoints& pts) {
     const double dx = static_cast<double>(pts.x1 - pts.x0);
     if (std::abs(dx) < 1e-12) {
         for (int i = 0; i < 256; ++i) {
-            lut[static_cast<std::size_t>(i)] = static_cast<std::uint8_t>(std::clamp(pts.y1, 0, 255));
+            lut[static_cast<std::size_t>(i)] =
+                static_cast<std::uint8_t>(std::clamp(pts.y1, 0, 255));
         }
         return lut;
     }
@@ -239,13 +240,15 @@ SatelliteImage ExponentialExpansionFilter::apply(const SatelliteImage& input) co
 // 5. Expansion lineaire segmentee (legacy MFC CPieceWiseLinearExpansion)
 // ---------------------------------------------------------------------------
 
-PiecewiseLinearExpansionFilter::PiecewiseLinearExpansionFilter(std::vector<std::pair<int, int>> points)
+PiecewiseLinearExpansionFilter::PiecewiseLinearExpansionFilter(
+    std::vector<std::pair<int, int>> points)
     : points_(std::move(points)) {
     std::sort(points_.begin(), points_.end(),
               [](const auto& a, const auto& b) { return a.first < b.first; });
 }
 
-LookUpTable PiecewiseLinearExpansionFilter::build_lut(const std::vector<std::pair<int, int>>& raw_pts) {
+LookUpTable
+PiecewiseLinearExpansionFilter::build_lut(const std::vector<std::pair<int, int>>& raw_pts) {
     LookUpTable lut{};
     std::vector<std::pair<int, int>> pts = raw_pts;
     if (pts.empty()) {
@@ -273,8 +276,8 @@ LookUpTable PiecewiseLinearExpansionFilter::build_lut(const std::vector<std::pai
         const double a = static_cast<double>(y1 - y0) / static_cast<double>(x1 - x0);
         const double b = static_cast<double>(y0) - a * static_cast<double>(x0);
         for (int x = x0; x <= x1; ++x) {
-            lut[static_cast<std::size_t>(x)] = static_cast<std::uint8_t>(
-                std::lround(clamp_val(a * x + b, 0.0, 255.0)));
+            lut[static_cast<std::size_t>(x)] =
+                static_cast<std::uint8_t>(std::lround(clamp_val(a * x + b, 0.0, 255.0)));
         }
     }
     return lut;
@@ -338,8 +341,8 @@ SatelliteImage HistogramEqualizationFilter::apply(const SatelliteImage& input) c
         float* dst = output.band_data(b);
         for (std::size_t i = 0; i < n; ++i) {
             const double norm = clamp_val(static_cast<double>(src[i]) / max_val_, 0.0, 1.0);
-            const std::size_t bin = std::min(bins_ - 1,
-                                             static_cast<std::size_t>(norm * static_cast<double>(bins_ - 1) + 0.5));
+            const std::size_t bin = std::min(
+                bins_ - 1, static_cast<std::size_t>(norm * static_cast<double>(bins_ - 1) + 0.5));
             const double eq = static_cast<double>(hist.cumulative[bin] - cdf_min) / denom;
             dst[i] = static_cast<float>(clamp_val(eq, 0.0, 1.0) * max_val_);
         }
@@ -353,10 +356,8 @@ SatelliteImage HistogramEqualizationFilter::apply(const SatelliteImage& input) c
 
 ClaheFilter::ClaheFilter(std::size_t tiles_x, std::size_t tiles_y, double clip_limit,
                          std::size_t bins, double max_val)
-    : tiles_x_(std::max<std::size_t>(1, tiles_x)),
-      tiles_y_(std::max<std::size_t>(1, tiles_y)),
-      clip_limit_(std::max(0.1, clip_limit)),
-      bins_(std::max<std::size_t>(2, bins)),
+    : tiles_x_(std::max<std::size_t>(1, tiles_x)), tiles_y_(std::max<std::size_t>(1, tiles_y)),
+      clip_limit_(std::max(0.1, clip_limit)), bins_(std::max<std::size_t>(2, bins)),
       max_val_(std::max(1e-6, max_val)) {}
 
 SatelliteImage ClaheFilter::apply(const SatelliteImage& input) const {
@@ -384,9 +385,11 @@ SatelliteImage ClaheFilter::apply(const SatelliteImage& input) const {
 
                 for (std::size_t r = y0; r < y1; ++r) {
                     for (std::size_t c = x0; c < x1; ++c) {
-                        const double norm = clamp_val(static_cast<double>(input.at(b, r, c)) / max_val_, 0.0, 1.0);
-                        const std::size_t bin = std::min(bins_ - 1,
-                                                         static_cast<std::size_t>(norm * static_cast<double>(bins_ - 1) + 0.5));
+                        const double norm =
+                            clamp_val(static_cast<double>(input.at(b, r, c)) / max_val_, 0.0, 1.0);
+                        const std::size_t bin = std::min(
+                            bins_ - 1,
+                            static_cast<std::size_t>(norm * static_cast<double>(bins_ - 1) + 0.5));
                         ++hist[bin];
                         ++count;
                     }
@@ -395,7 +398,8 @@ SatelliteImage ClaheFilter::apply(const SatelliteImage& input) const {
 
                 // Clip & redistribution
                 const std::size_t clip = std::max<std::size_t>(
-                    1, static_cast<std::size_t>(std::ceil(clip_limit_ * static_cast<double>(count) / static_cast<double>(bins_))));
+                    1, static_cast<std::size_t>(std::ceil(clip_limit_ * static_cast<double>(count) /
+                                                          static_cast<double>(bins_))));
                 std::size_t excess = 0;
                 for (std::size_t& v : hist) {
                     if (v > clip) {
@@ -413,7 +417,8 @@ SatelliteImage ClaheFilter::apply(const SatelliteImage& input) const {
                 std::size_t acc = 0;
                 for (std::size_t i = 0; i < bins_; ++i) {
                     acc += hist[i];
-                    cdf[i] = static_cast<float>(static_cast<double>(acc) / static_cast<double>(count));
+                    cdf[i] =
+                        static_cast<float>(static_cast<double>(acc) / static_cast<double>(count));
                 }
             }
         }
@@ -423,24 +428,32 @@ SatelliteImage ClaheFilter::apply(const SatelliteImage& input) const {
         const double tile_h = static_cast<double>(h) / static_cast<double>(ty);
         for (std::size_t r = 0; r < h; ++r) {
             const double fy = (static_cast<double>(r) + 0.5) / tile_h - 0.5;
-            const int iy0 = std::clamp(static_cast<int>(std::floor(fy)), 0, static_cast<int>(ty) - 1);
+            const int iy0 =
+                std::clamp(static_cast<int>(std::floor(fy)), 0, static_cast<int>(ty) - 1);
             const int iy1 = std::min(iy0 + 1, static_cast<int>(ty) - 1);
             const double wy = clamp_val(fy - static_cast<double>(iy0), 0.0, 1.0);
 
             for (std::size_t c = 0; c < w; ++c) {
                 const double fx = (static_cast<double>(c) + 0.5) / tile_w - 0.5;
-                const int ix0 = std::clamp(static_cast<int>(std::floor(fx)), 0, static_cast<int>(tx) - 1);
+                const int ix0 =
+                    std::clamp(static_cast<int>(std::floor(fx)), 0, static_cast<int>(tx) - 1);
                 const int ix1 = std::min(ix0 + 1, static_cast<int>(tx) - 1);
                 const double wx = clamp_val(fx - static_cast<double>(ix0), 0.0, 1.0);
 
-                const double norm = clamp_val(static_cast<double>(input.at(b, r, c)) / max_val_, 0.0, 1.0);
-                const std::size_t bin = std::min(bins_ - 1,
-                                                 static_cast<std::size_t>(norm * static_cast<double>(bins_ - 1) + 0.5));
+                const double norm =
+                    clamp_val(static_cast<double>(input.at(b, r, c)) / max_val_, 0.0, 1.0);
+                const std::size_t bin =
+                    std::min(bins_ - 1,
+                             static_cast<std::size_t>(norm * static_cast<double>(bins_ - 1) + 0.5));
 
-                const double v00 = cdfs[static_cast<std::size_t>(iy0) * tx + static_cast<std::size_t>(ix0)][bin];
-                const double v10 = cdfs[static_cast<std::size_t>(iy0) * tx + static_cast<std::size_t>(ix1)][bin];
-                const double v01 = cdfs[static_cast<std::size_t>(iy1) * tx + static_cast<std::size_t>(ix0)][bin];
-                const double v11 = cdfs[static_cast<std::size_t>(iy1) * tx + static_cast<std::size_t>(ix1)][bin];
+                const double v00 =
+                    cdfs[static_cast<std::size_t>(iy0) * tx + static_cast<std::size_t>(ix0)][bin];
+                const double v10 =
+                    cdfs[static_cast<std::size_t>(iy0) * tx + static_cast<std::size_t>(ix1)][bin];
+                const double v01 =
+                    cdfs[static_cast<std::size_t>(iy1) * tx + static_cast<std::size_t>(ix0)][bin];
+                const double v11 =
+                    cdfs[static_cast<std::size_t>(iy1) * tx + static_cast<std::size_t>(ix1)][bin];
 
                 const double top = v00 * (1.0 - wx) + v10 * wx;
                 const double bot = v01 * (1.0 - wx) + v11 * wx;
@@ -456,12 +469,10 @@ SatelliteImage ClaheFilter::apply(const SatelliteImage& input) const {
 // 9. Contraste adaptatif local (ACE)
 // ---------------------------------------------------------------------------
 
-AdaptiveContrastFilter::AdaptiveContrastFilter(std::size_t radius, double strength,
-                                               double max_gain, double max_val)
-    : radius_(std::max<std::size_t>(1, radius)),
-      strength_(strength),
-      max_gain_(std::max(1.0, max_gain)),
-      max_val_(max_val) {}
+AdaptiveContrastFilter::AdaptiveContrastFilter(std::size_t radius, double strength, double max_gain,
+                                               double max_val)
+    : radius_(std::max<std::size_t>(1, radius)), strength_(strength),
+      max_gain_(std::max(1.0, max_gain)), max_val_(max_val) {}
 
 SatelliteImage AdaptiveContrastFilter::apply(const SatelliteImage& input) const {
     if (input.empty()) return input;
@@ -491,10 +502,13 @@ SatelliteImage AdaptiveContrastFilter::apply(const SatelliteImage& input) const 
                     }
                 }
                 const double local_mean = sum / static_cast<double>(cnt);
-                const double var = std::max(0.0, sq_sum / static_cast<double>(cnt) - local_mean * local_mean);
+                const double var =
+                    std::max(0.0, sq_sum / static_cast<double>(cnt) - local_mean * local_mean);
                 const double local_std = std::sqrt(var);
-                const double gain = std::min(max_gain_, strength_ * global_std / std::max(local_std, 1.0));
-                const double enhanced = local_mean + gain * (static_cast<double>(input.at(b, r, c)) - local_mean);
+                const double gain =
+                    std::min(max_gain_, strength_ * global_std / std::max(local_std, 1.0));
+                const double enhanced =
+                    local_mean + gain * (static_cast<double>(input.at(b, r, c)) - local_mean);
                 output.at(b, r, c) = static_cast<float>(clamp_val(enhanced, 0.0, max_val_));
             }
         }
@@ -520,8 +534,9 @@ SatelliteImage SharpenFilter::apply(const SatelliteImage& input) const {
         const auto blurred = convolve_gaussian_band(src, w, h, sigma_);
         float* dst = output.band_data(b);
         for (std::size_t i = 0; i < n; ++i) {
-            const double val = static_cast<double>(src[i]) +
-                               amount_ * (static_cast<double>(src[i]) - static_cast<double>(blurred[i]));
+            const double val =
+                static_cast<double>(src[i]) +
+                amount_ * (static_cast<double>(src[i]) - static_cast<double>(blurred[i]));
             dst[i] = static_cast<float>(clamp_val(val, 0.0, max_val_));
         }
     }
@@ -532,12 +547,10 @@ SatelliteImage SharpenFilter::apply(const SatelliteImage& input) const {
 // 11. Reduction du bruit (Gaussien / Median / Bilateral)
 // ---------------------------------------------------------------------------
 
-DenoiseFilter::DenoiseFilter(Method method, std::size_t radius,
-                             double sigma_spatial, double sigma_range, double max_val)
-    : method_(method),
-      radius_(std::max<std::size_t>(1, radius)),
-      sigma_spatial_(std::max(0.1, sigma_spatial)),
-      sigma_range_(std::max(0.1, sigma_range)),
+DenoiseFilter::DenoiseFilter(Method method, std::size_t radius, double sigma_spatial,
+                             double sigma_range, double max_val)
+    : method_(method), radius_(std::max<std::size_t>(1, radius)),
+      sigma_spatial_(std::max(0.1, sigma_spatial)), sigma_range_(std::max(0.1, sigma_range)),
       max_val_(max_val) {}
 
 SatelliteImage DenoiseFilter::apply(const SatelliteImage& input) const {
@@ -573,7 +586,9 @@ SatelliteImage DenoiseFilter::apply(const SatelliteImage& input) const {
                         }
                     }
                     const std::size_t mid = window.size() / 2;
-                    std::nth_element(window.begin(), window.begin() + static_cast<std::ptrdiff_t>(mid), window.end());
+                    std::nth_element(window.begin(),
+                                     window.begin() + static_cast<std::ptrdiff_t>(mid),
+                                     window.end());
                     dst[r * w + c] = window[mid];
                 }
             }
@@ -598,12 +613,14 @@ SatelliteImage DenoiseFilter::apply(const SatelliteImage& input) const {
                         const double dx = static_cast<double>(cc) - static_cast<double>(c);
                         const double val = static_cast<double>(src[rr * w + cc]);
                         const double dv = val - center;
-                        const double wt = std::exp(-(dx * dx + dy * dy) * inv_2s2 - (dv * dv) * inv_2r2);
+                        const double wt =
+                            std::exp(-(dx * dx + dy * dy) * inv_2s2 - (dv * dv) * inv_2r2);
                         wsum += wt;
                         vsum += wt * val;
                     }
                 }
-                dst[r * w + c] = static_cast<float>(clamp_val(vsum / std::max(wsum, 1e-12), 0.0, max_val_));
+                dst[r * w + c] =
+                    static_cast<float>(clamp_val(vsum / std::max(wsum, 1e-12), 0.0, max_val_));
             }
         }
     }
@@ -615,14 +632,10 @@ SatelliteImage DenoiseFilter::apply(const SatelliteImage& input) const {
 // ---------------------------------------------------------------------------
 
 SpectralNormalizationFilter::SpectralNormalizationFilter(Mode mode, double target_min,
-                                                         double target_max,
-                                                         double low_percentile,
+                                                         double target_max, double low_percentile,
                                                          double high_percentile)
-    : mode_(mode),
-      target_min_(target_min),
-      target_max_(target_max),
-      low_percentile_(low_percentile),
-      high_percentile_(high_percentile) {}
+    : mode_(mode), target_min_(target_min), target_max_(target_max),
+      low_percentile_(low_percentile), high_percentile_(high_percentile) {}
 
 SatelliteImage SpectralNormalizationFilter::apply(const SatelliteImage& input) const {
     if (input.empty()) return input;
@@ -686,12 +699,12 @@ std::unique_ptr<ImageFilter> create_filter_by_name(const std::string& spec) {
         return std::make_unique<SaturatingLinearExpansionFilter>(arg_d(0, 2.0), arg_d(1, 98.0));
     }
     if (name == "logarithmic_expansion" || name == "log") {
-        return std::make_unique<LogarithmicExpansionFilter>(
-            arg_d(0, 1.0), arg_d(1, 1.0), arg_d(2, 255.0), arg_d(3, 255.0));
+        return std::make_unique<LogarithmicExpansionFilter>(arg_d(0, 1.0), arg_d(1, 1.0),
+                                                            arg_d(2, 255.0), arg_d(3, 255.0));
     }
     if (name == "exponential_expansion" || name == "exp") {
-        return std::make_unique<ExponentialExpansionFilter>(
-            arg_d(0, 1.0), arg_d(1, 1.0), arg_d(2, 255.0), arg_d(3, 255.0));
+        return std::make_unique<ExponentialExpansionFilter>(arg_d(0, 1.0), arg_d(1, 1.0),
+                                                            arg_d(2, 255.0), arg_d(3, 255.0));
     }
     if (name == "piecewise_linear") {
         std::vector<std::pair<int, int>> pts;
@@ -707,12 +720,12 @@ std::unique_ptr<ImageFilter> create_filter_by_name(const std::string& spec) {
         return std::make_unique<HistogramEqualizationFilter>(arg_sz(0, 256), arg_d(1, 255.0));
     }
     if (name == "clahe") {
-        return std::make_unique<ClaheFilter>(
-            arg_sz(0, 8), arg_sz(1, 8), arg_d(2, 2.0), arg_sz(3, 256), arg_d(4, 255.0));
+        return std::make_unique<ClaheFilter>(arg_sz(0, 8), arg_sz(1, 8), arg_d(2, 2.0),
+                                             arg_sz(3, 256), arg_d(4, 255.0));
     }
     if (name == "adaptive_contrast" || name == "ace") {
-        return std::make_unique<AdaptiveContrastFilter>(
-            arg_sz(0, 3), arg_d(1, 1.2), arg_d(2, 3.0), arg_d(3, 255.0));
+        return std::make_unique<AdaptiveContrastFilter>(arg_sz(0, 3), arg_d(1, 1.2), arg_d(2, 3.0),
+                                                        arg_d(3, 255.0));
     }
     if (name == "sharpen" || name == "unsharp") {
         return std::make_unique<SharpenFilter>(arg_d(0, 1.0), arg_d(1, 1.0), arg_d(2, 255.0));
@@ -722,45 +735,57 @@ std::unique_ptr<ImageFilter> create_filter_by_name(const std::string& spec) {
         std::size_t offset = 0;
         if (!args.empty()) {
             const std::string ms = to_lower(args[0]);
-            if (ms == "gaussian") { m = DenoiseFilter::Method::Gaussian; offset = 1; }
-            else if (ms == "median") { m = DenoiseFilter::Method::Median; offset = 1; }
-            else if (ms == "bilateral") { m = DenoiseFilter::Method::Bilateral; offset = 1; }
+            if (ms == "gaussian") {
+                m = DenoiseFilter::Method::Gaussian;
+                offset = 1;
+            } else if (ms == "median") {
+                m = DenoiseFilter::Method::Median;
+                offset = 1;
+            } else if (ms == "bilateral") {
+                m = DenoiseFilter::Method::Bilateral;
+                offset = 1;
+            }
         }
-        return std::make_unique<DenoiseFilter>(
-            m, arg_sz(offset, 1), arg_d(offset + 1, 1.5), arg_d(offset + 2, 20.0), arg_d(offset + 3, 255.0));
+        return std::make_unique<DenoiseFilter>(m, arg_sz(offset, 1), arg_d(offset + 1, 1.5),
+                                               arg_d(offset + 2, 20.0), arg_d(offset + 3, 255.0));
     }
     if (name == "spectral_norm" || name == "normalize") {
         SpectralNormalizationFilter::Mode m = SpectralNormalizationFilter::Mode::MinMax;
         std::size_t offset = 0;
         if (!args.empty()) {
             const std::string ms = to_lower(args[0]);
-            if (ms == "minmax") { m = SpectralNormalizationFilter::Mode::MinMax; offset = 1; }
-            else if (ms == "percentile") { m = SpectralNormalizationFilter::Mode::Percentile; offset = 1; }
-            else if (ms == "zscore") { m = SpectralNormalizationFilter::Mode::ZScore; offset = 1; }
+            if (ms == "minmax") {
+                m = SpectralNormalizationFilter::Mode::MinMax;
+                offset = 1;
+            } else if (ms == "percentile") {
+                m = SpectralNormalizationFilter::Mode::Percentile;
+                offset = 1;
+            } else if (ms == "zscore") {
+                m = SpectralNormalizationFilter::Mode::ZScore;
+                offset = 1;
+            }
         }
         return std::make_unique<SpectralNormalizationFilter>(
-            m, arg_d(offset, 0.0), arg_d(offset + 1, 255.0),
-            arg_d(offset + 2, 2.0), arg_d(offset + 3, 98.0));
+            m, arg_d(offset, 0.0), arg_d(offset + 1, 255.0), arg_d(offset + 2, 2.0),
+            arg_d(offset + 3, 98.0));
     }
 
     throw std::invalid_argument("Filtre inconnu : '" + spec + "'");
 }
 
 std::vector<std::string> list_available_filters() {
-    return {
-        "linear_expansion",
-        "saturating_linear[:low_p,high_p]",
-        "logarithmic_expansion[:x0,y0,x1,y1]",
-        "exponential_expansion[:x0,y0,x1,y1]",
-        "piecewise_linear:x0,y0,x1,y1,...",
-        "gamma[:value,max_val]",
-        "hist_eq[:bins,max_val]",
-        "clahe[:tiles_x,tiles_y,clip_limit,bins,max_val]",
-        "adaptive_contrast[:radius,strength,max_gain,max_val]",
-        "sharpen[:amount,sigma,max_val]",
-        "denoise[:gaussian|median|bilateral,radius,sigma_spatial,sigma_range,max_val]",
-        "spectral_norm[:minmax|percentile|zscore,target_min,target_max,low_p,high_p]"
-    };
+    return {"linear_expansion",
+            "saturating_linear[:low_p,high_p]",
+            "logarithmic_expansion[:x0,y0,x1,y1]",
+            "exponential_expansion[:x0,y0,x1,y1]",
+            "piecewise_linear:x0,y0,x1,y1,...",
+            "gamma[:value,max_val]",
+            "hist_eq[:bins,max_val]",
+            "clahe[:tiles_x,tiles_y,clip_limit,bins,max_val]",
+            "adaptive_contrast[:radius,strength,max_gain,max_val]",
+            "sharpen[:amount,sigma,max_val]",
+            "denoise[:gaussian|median|bilateral,radius,sigma_spatial,sigma_range,max_val]",
+            "spectral_norm[:minmax|percentile|zscore,target_min,target_max,low_p,high_p]"};
 }
 
 } // namespace rmtsensing

@@ -164,10 +164,10 @@ void ImageViewerWidget::mouseMoveEvent(QMouseEvent* event) {
 
     const QImage& ref = after_img_.isNull() ? before_img_ : after_img_;
     if (!ref.isNull() && dst.contains(event->position())) {
-        const int col = static_cast<int>(
-            ((event->position().x() - dst.left()) / dst.width()) * ref.width());
-        const int row = static_cast<int>(
-            ((event->position().y() - dst.top()) / dst.height()) * ref.height());
+        const int col =
+            static_cast<int>(((event->position().x() - dst.left()) / dst.width()) * ref.width());
+        const int row =
+            static_cast<int>(((event->position().y() - dst.top()) / dst.height()) * ref.height());
         if (col >= 0 && col < ref.width() && row >= 0 && row < ref.height()) {
             emit pixelHovered(col, row, true);
             return;
@@ -182,8 +182,6 @@ void ImageViewerWidget::mouseReleaseEvent(QMouseEvent*) {
     setCursor(Qt::ArrowCursor);
 }
 
-void ImageViewerWidget::leaveEvent(QEvent*) {
-    emit pixelHovered(-1, -1, false);
-}
+void ImageViewerWidget::leaveEvent(QEvent*) { emit pixelHovered(-1, -1, false); }
 
 } // namespace rmtsensing::gui

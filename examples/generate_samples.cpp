@@ -24,7 +24,8 @@ int main() {
     scene.metadata().projection = ProjectionInfo::utm(31, true);
     scene.metadata().transform = {512000.0, 4815000.0, 10.0, -10.0, 0.0, 0.0};
 
-    // Scene satellite synthetique faible contraste avec voile atmospherique (foret + riviere + foyer d'incendie)
+    // Scene satellite synthetique faible contraste avec voile atmospherique (foret + riviere +
+    // foyer d'incendie)
     for (std::size_t r = 0; r < h; ++r) {
         for (std::size_t c = 0; c < w; ++c) {
             const double x = static_cast<double>(c) / static_cast<double>(w);

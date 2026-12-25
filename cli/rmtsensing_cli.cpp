@@ -30,19 +30,21 @@ void print_usage() {
         << "  --dark-percentile <p>                          Percentile sombre DOS1 (defaut: 1.0)\n"
         << "  --filter <spec>                                Ajoute un filtre (repetable)\n"
         << "  --rescale-8bit                                 Etire le resultat vers [0, 255]\n"
-        << "  --no-manifest                                  N'ecrit pas le rapport .pipeline.json\n"
+        << "  --no-manifest                                  N'ecrit pas le rapport "
+           ".pipeline.json\n"
         << "  --split-rgb                                    Exporte aussi les composantes R/G/B\n"
         << "  --index <ndvi|ndwi|nbr>                        Calcule un indice spectral\n"
         << "  --colorize                                     Colore la carte d'indice en RGB\n"
-        << "  --ext <.tif|.bmp|.ppm>                         Extension de sortie pour le mode batch\n";
+        << "  --ext <.tif|.bmp|.ppm>                         Extension de sortie pour le mode "
+           "batch\n";
 }
 
 bool is_supported_image(const fs::path& p) {
     std::string ext = p.extension().string();
     std::transform(ext.begin(), ext.end(), ext.begin(),
                    [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-    return ext == ".bmp" || ext == ".ppm" || ext == ".pgm" ||
-           ext == ".tif" || ext == ".tiff" || ext == ".geotiff";
+    return ext == ".bmp" || ext == ".ppm" || ext == ".pgm" || ext == ".tif" || ext == ".tiff" ||
+           ext == ".geotiff";
 }
 
 int cmd_info(const std::string& path) {
@@ -50,21 +52,24 @@ int cmd_info(const std::string& path) {
     const auto& m = img.metadata();
     const auto bbox = m.bounds(img.width(), img.height());
     std::cout << "Fichier    : " << path << "\n"
-              << "Dimensions : " << img.width() << " x " << img.height()
-              << " (" << img.band_count() << " bandes)\n"
+              << "Dimensions : " << img.width() << " x " << img.height() << " (" << img.band_count()
+              << " bandes)\n"
               << "Capteur    : " << (m.sensor.empty() ? "inconnu" : m.sensor) << "\n"
               << "Unites     : " << m.units << "\n"
-              << "CRS        : " << (m.projection.is_valid()
-                                        ? (m.projection.authority + ":" + std::to_string(m.projection.epsg_code) +
-                                           " (" + m.projection.crs_name + ")")
-                                        : "non defini") << "\n"
-              << "Emprise    : [" << bbox.min_x << ", " << bbox.min_y << "] -> ["
-              << bbox.max_x << ", " << bbox.max_y << "]\n";
+              << "CRS        : "
+              << (m.projection.is_valid()
+                      ? (m.projection.authority + ":" + std::to_string(m.projection.epsg_code) +
+                         " (" + m.projection.crs_name + ")")
+                      : "non defini")
+              << "\n"
+              << "Emprise    : [" << bbox.min_x << ", " << bbox.min_y << "] -> [" << bbox.max_x
+              << ", " << bbox.max_y << "]\n";
     for (std::size_t b = 0; b < img.band_count(); ++b) {
         const auto s = img.compute_band_stats(b);
-        const std::string name = (b < m.bands.size()) ? m.bands[b].name : ("Band_" + std::to_string(b + 1));
-        std::cout << "  Bande " << b << " (" << name << ") : min=" << s.min
-                  << " max=" << s.max << " mean=" << s.mean << " std=" << s.stddev << "\n";
+        const std::string name =
+            (b < m.bands.size()) ? m.bands[b].name : ("Band_" + std::to_string(b + 1));
+        std::cout << "  Bande " << b << " (" << name << ") : min=" << s.min << " max=" << s.max
+                  << " mean=" << s.mean << " std=" << s.stddev << "\n";
     }
     return 0;
 }
@@ -108,25 +113,43 @@ int main(int argc, char** argv) {
                 return argv[++i];
             };
 
-            if (arg == "--help" || arg == "-h") { print_usage(); return 0; }
-            else if (arg == "--list-filters") { list_filters = true; }
-            else if (arg == "--info") { info_path = next(); }
-            else if (arg == "--compare") { cmp_ref = next(); cmp_cand = next(); }
-            else if (arg == "--config") { config_path = next(); }
-            else if (arg == "--input" || arg == "-i") { cfg.input_path = next(); }
-            else if (arg == "--output" || arg == "-o") { cfg.output_path = next(); }
-            else if (arg == "--filter" || arg == "-f") { cfg.filter_specs.push_back(next()); }
-            else if (arg == "--calibration") {
+            if (arg == "--help" || arg == "-h") {
+                print_usage();
+                return 0;
+            } else if (arg == "--list-filters") {
+                list_filters = true;
+            } else if (arg == "--info") {
+                info_path = next();
+            } else if (arg == "--compare") {
+                cmp_ref = next();
+                cmp_cand = next();
+            } else if (arg == "--config") {
+                config_path = next();
+            } else if (arg == "--input" || arg == "-i") {
+                cfg.input_path = next();
+            } else if (arg == "--output" || arg == "-o") {
+                cfg.output_path = next();
+            } else if (arg == "--filter" || arg == "-f") {
+                cfg.filter_specs.push_back(next());
+            } else if (arg == "--calibration") {
                 const std::string m = next();
-                if (m == "radiance") cfg.calibration.mode = rmtsensing::CalibrationConfig::Mode::Radiance;
-                else if (m == "toa_reflectance") cfg.calibration.mode = rmtsensing::CalibrationConfig::Mode::ToaReflectance;
-                else if (m == "none") cfg.calibration.mode = rmtsensing::CalibrationConfig::Mode::None;
-                else throw std::invalid_argument("Mode de calibration inconnu : " + m);
+                if (m == "radiance")
+                    cfg.calibration.mode = rmtsensing::CalibrationConfig::Mode::Radiance;
+                else if (m == "toa_reflectance")
+                    cfg.calibration.mode = rmtsensing::CalibrationConfig::Mode::ToaReflectance;
+                else if (m == "none")
+                    cfg.calibration.mode = rmtsensing::CalibrationConfig::Mode::None;
+                else
+                    throw std::invalid_argument("Mode de calibration inconnu : " + m);
             } else if (arg == "--atmospheric") {
                 const std::string m = next();
-                if (m == "dos1") cfg.atmospheric.mode = rmtsensing::AtmosphericCorrectionConfig::Mode::DarkObjectSubtraction;
-                else if (m == "none") cfg.atmospheric.mode = rmtsensing::AtmosphericCorrectionConfig::Mode::None;
-                else throw std::invalid_argument("Mode atmospherique inconnu : " + m);
+                if (m == "dos1")
+                    cfg.atmospheric.mode =
+                        rmtsensing::AtmosphericCorrectionConfig::Mode::DarkObjectSubtraction;
+                else if (m == "none")
+                    cfg.atmospheric.mode = rmtsensing::AtmosphericCorrectionConfig::Mode::None;
+                else
+                    throw std::invalid_argument("Mode atmospherique inconnu : " + m);
             } else if (arg == "--dark-percentile") {
                 cfg.atmospheric.dark_percentile = std::stod(next());
             } else if (arg == "--rescale-8bit") {
@@ -179,14 +202,17 @@ int main(int argc, char** argv) {
             } else if (index_name == "ndwi") {
                 const int g = rmtsensing::find_band_by_type(src, rmtsensing::BandType::Green);
                 const int n = rmtsensing::find_band_by_type(src, rmtsensing::BandType::NIR);
-                const std::size_t gb = (g >= 0) ? static_cast<std::size_t>(g) : std::min<std::size_t>(1, src.band_count() - 1);
-                const std::size_t nb = (n >= 0) ? static_cast<std::size_t>(n) : std::min<std::size_t>(2, src.band_count() - 1);
+                const std::size_t gb = (g >= 0) ? static_cast<std::size_t>(g)
+                                                : std::min<std::size_t>(1, src.band_count() - 1);
+                const std::size_t nb = (n >= 0) ? static_cast<std::size_t>(n)
+                                                : std::min<std::size_t>(2, src.band_count() - 1);
                 idx_img = rmtsensing::compute_ndwi(src, gb, nb);
                 idx_type = rmtsensing::SpectralIndexType::NDWI;
             } else if (index_name == "nbr") {
                 const int n = rmtsensing::find_band_by_type(src, rmtsensing::BandType::NIR);
                 const int s = rmtsensing::find_band_by_type(src, rmtsensing::BandType::SWIR2);
-                const std::size_t nb = (n >= 0) ? static_cast<std::size_t>(n) : std::min<std::size_t>(1, src.band_count() - 1);
+                const std::size_t nb = (n >= 0) ? static_cast<std::size_t>(n)
+                                                : std::min<std::size_t>(1, src.band_count() - 1);
                 const std::size_t sb = (s >= 0) ? static_cast<std::size_t>(s) : 0;
                 idx_img = rmtsensing::compute_nbr(src, nb, sb);
                 idx_type = rmtsensing::SpectralIndexType::NBR;
@@ -197,7 +223,8 @@ int main(int argc, char** argv) {
             rmtsensing::save_image(to_save, cfg.output_path, cfg.output_format, true);
             const auto stats = idx_img.compute_band_stats(0);
             std::cout << "[OK] Indice " << index_name << " -> " << cfg.output_path
-                      << " (min=" << stats.min << ", max=" << stats.max << ", mean=" << stats.mean << ")\n";
+                      << " (min=" << stats.min << ", max=" << stats.max << ", mean=" << stats.mean
+                      << ")\n";
             return 0;
         }
 
@@ -212,12 +239,15 @@ int main(int argc, char** argv) {
                 if (!entry.is_regular_file() || !is_supported_image(entry.path())) continue;
                 rmtsensing::PipelineConfig item = cfg;
                 item.input_path = entry.path().string();
-                const std::string ext = batch_ext.empty() ? entry.path().extension().string() : batch_ext;
-                item.output_path = (out_path / (entry.path().stem().string() + "_processed" + ext)).string();
+                const std::string ext =
+                    batch_ext.empty() ? entry.path().extension().string() : batch_ext;
+                item.output_path =
+                    (out_path / (entry.path().stem().string() + "_processed" + ext)).string();
                 const auto report = pipeline.execute(item);
                 std::cout << "[OK] " << entry.path().filename().string() << " -> "
-                          << fs::path(item.output_path).filename().string()
-                          << " (" << report.elapsed_ms << " ms, fnv64=" << report.output_checksum_fnv64 << ")\n";
+                          << fs::path(item.output_path).filename().string() << " ("
+                          << report.elapsed_ms << " ms, fnv64=" << report.output_checksum_fnv64
+                          << ")\n";
                 ++processed;
             }
             std::cout << "Traitement par lots termine : " << processed << " image(s).\n";
@@ -225,8 +255,8 @@ int main(int argc, char** argv) {
         }
 
         const auto report = pipeline.execute(cfg);
-        std::cout << "[OK] " << report.input_path << " -> " << report.output_path
-                  << " (" << report.elapsed_ms << " ms, fnv64=" << report.output_checksum_fnv64 << ")\n";
+        std::cout << "[OK] " << report.input_path << " -> " << report.output_path << " ("
+                  << report.elapsed_ms << " ms, fnv64=" << report.output_checksum_fnv64 << ")\n";
 
         if (split_rgb) {
             const auto out_img = rmtsensing::load_image(cfg.output_path);
@@ -234,8 +264,8 @@ int main(int argc, char** argv) {
             const std::size_t nb = std::min<std::size_t>(3, out_img.band_count());
             for (std::size_t b = 0; b < nb; ++b) {
                 const auto band_img = out_img.extract_band(b);
-                const fs::path bp = out_path.parent_path() /
-                                    (out_path.stem().string() + suffixes[b] + ".pgm");
+                const fs::path bp =
+                    out_path.parent_path() / (out_path.stem().string() + suffixes[b] + ".pgm");
                 rmtsensing::save_image(band_img, bp.string(), rmtsensing::ImageFormat::PGM, false);
                 std::cout << "  [RGB] " << bp.string() << "\n";
             }

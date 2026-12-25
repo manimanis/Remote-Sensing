@@ -9,18 +9,18 @@ namespace rmtsensing {
 
 std::string to_string(BandType type) {
     switch (type) {
-        case BandType::CoastalAerosol: return "CoastalAerosol";
-        case BandType::Blue: return "Blue";
-        case BandType::Green: return "Green";
-        case BandType::Red: return "Red";
-        case BandType::RedEdge: return "RedEdge";
-        case BandType::NIR: return "NIR";
-        case BandType::SWIR1: return "SWIR1";
-        case BandType::SWIR2: return "SWIR2";
-        case BandType::Thermal: return "Thermal";
-        case BandType::Panchromatic: return "Panchromatic";
-        case BandType::Alpha: return "Alpha";
-        default: return "Unknown";
+    case BandType::CoastalAerosol: return "CoastalAerosol";
+    case BandType::Blue: return "Blue";
+    case BandType::Green: return "Green";
+    case BandType::Red: return "Red";
+    case BandType::RedEdge: return "RedEdge";
+    case BandType::NIR: return "NIR";
+    case BandType::SWIR1: return "SWIR1";
+    case BandType::SWIR2: return "SWIR2";
+    case BandType::Thermal: return "Thermal";
+    case BandType::Panchromatic: return "Panchromatic";
+    case BandType::Alpha: return "Alpha";
+    default: return "Unknown";
     }
 }
 
@@ -41,8 +41,7 @@ ProjectionInfo ProjectionInfo::utm(int zone, bool northern_hemisphere) {
         throw std::invalid_argument("La zone UTM doit etre comprise entre 1 et 60.");
     }
     info.epsg_code = (northern_hemisphere ? 32600 : 32700) + zone;
-    info.crs_name = "WGS 84 / UTM zone " + std::to_string(zone) +
-                    (northern_hemisphere ? "N" : "S");
+    info.crs_name = "WGS 84 / UTM zone " + std::to_string(zone) + (northern_hemisphere ? "N" : "S");
     info.authority = "EPSG";
     std::ostringstream proj;
     proj << "+proj=utm +zone=" << zone << (northern_hemisphere ? "" : " +south")
@@ -91,9 +90,7 @@ BoundingBox GeoMetadata::bounds(std::size_t width, std::size_t height) const noe
 
 SatelliteImage::SatelliteImage(std::size_t width, std::size_t height, std::size_t num_bands,
                                float fill_value)
-    : width_(width),
-      height_(height),
-      bands_(num_bands),
+    : width_(width), height_(height), bands_(num_bands),
       data_(width * height * num_bands, fill_value) {
     ensure_default_band_metadata();
 }
@@ -170,7 +167,8 @@ std::vector<std::uint8_t> SatelliteImage::to_rgb8(float min_val, float max_val) 
     return rgb;
 }
 
-SatelliteImage SatelliteImage::from_rgb8(const std::uint8_t* rgb, std::size_t width, std::size_t height) {
+SatelliteImage SatelliteImage::from_rgb8(const std::uint8_t* rgb, std::size_t width,
+                                         std::size_t height) {
     SatelliteImage img(width, height, 3);
     for (std::size_t r = 0; r < height; ++r) {
         for (std::size_t c = 0; c < width; ++c) {
@@ -184,7 +182,8 @@ SatelliteImage SatelliteImage::from_rgb8(const std::uint8_t* rgb, std::size_t wi
     return img;
 }
 
-SatelliteImage SatelliteImage::from_gray8(const std::uint8_t* gray, std::size_t width, std::size_t height) {
+SatelliteImage SatelliteImage::from_gray8(const std::uint8_t* gray, std::size_t width,
+                                          std::size_t height) {
     SatelliteImage img(width, height, 1);
     for (std::size_t i = 0; i < width * height; ++i) {
         img.data_[i] = static_cast<float>(gray[i]);
@@ -204,9 +203,10 @@ SatelliteImage::BandStats SatelliteImage::compute_band_stats(std::size_t band) c
     double sum = 0.0;
     std::size_t count = 0;
 
-    const auto band_nodata = (band < metadata_.bands.size() && metadata_.bands[band].nodata.has_value())
-                                 ? metadata_.bands[band].nodata
-                                 : metadata_.nodata;
+    const auto band_nodata =
+        (band < metadata_.bands.size() && metadata_.bands[band].nodata.has_value())
+            ? metadata_.bands[band].nodata
+            : metadata_.nodata;
 
     for (std::size_t i = 0; i < n; ++i) {
         const double v = static_cast<double>(ptr[i]);
@@ -255,8 +255,8 @@ SatelliteImage::Histogram SatelliteImage::compute_histogram(std::size_t band, st
         if (!std::isfinite(v)) continue;
         double norm = (v - min_val) / span;
         norm = std::clamp(norm, 0.0, 1.0);
-        const std::size_t bin = std::min(bins - 1,
-                                         static_cast<std::size_t>(norm * static_cast<double>(bins - 1) + 0.5));
+        const std::size_t bin = std::min(
+            bins - 1, static_cast<std::size_t>(norm * static_cast<double>(bins - 1) + 0.5));
         ++h.counts[bin];
     }
 
@@ -272,13 +272,18 @@ void SatelliteImage::ensure_default_band_metadata() {
     if (metadata_.bands.size() == bands_) return;
     metadata_.bands.resize(bands_);
     if (bands_ == 1) {
-        metadata_.bands[0] = {"Gray", BandType::Panchromatic, 560.0, 200.0, 1.0, 0.0, 1500.0, 1.0, 0.0, std::nullopt};
+        metadata_.bands[0] = {
+            "Gray", BandType::Panchromatic, 560.0, 200.0, 1.0, 0.0, 1500.0, 1.0, 0.0, std::nullopt};
     } else if (bands_ >= 3) {
-        metadata_.bands[0] = {"Red", BandType::Red, 665.0, 30.0, 1.0, 0.0, 1538.0, 1.0, 0.0, std::nullopt};
-        metadata_.bands[1] = {"Green", BandType::Green, 560.0, 35.0, 1.0, 0.0, 1826.0, 1.0, 0.0, std::nullopt};
-        metadata_.bands[2] = {"Blue", BandType::Blue, 490.0, 65.0, 1.0, 0.0, 1959.0, 1.0, 0.0, std::nullopt};
+        metadata_.bands[0] = {"Red", BandType::Red, 665.0, 30.0, 1.0,
+                              0.0,   1538.0,        1.0,   0.0,  std::nullopt};
+        metadata_.bands[1] = {"Green", BandType::Green, 560.0, 35.0, 1.0,
+                              0.0,     1826.0,          1.0,   0.0,  std::nullopt};
+        metadata_.bands[2] = {"Blue", BandType::Blue, 490.0, 65.0, 1.0,
+                              0.0,    1959.0,         1.0,   0.0,  std::nullopt};
         if (bands_ >= 4) {
-            metadata_.bands[3] = {"NIR", BandType::NIR, 842.0, 115.0, 1.0, 0.0, 1043.0, 1.0, 0.0, std::nullopt};
+            metadata_.bands[3] = {"NIR", BandType::NIR, 842.0, 115.0, 1.0,
+                                  0.0,   1043.0,        1.0,   0.0,   std::nullopt};
         }
         for (std::size_t b = 4; b < bands_; ++b) {
             metadata_.bands[b].name = "Band_" + std::to_string(b + 1);
@@ -293,10 +298,10 @@ void SatelliteImage::ensure_default_band_metadata() {
 }
 
 ImageComparisonMetrics compare_images(const SatelliteImage& reference,
-                                      const SatelliteImage& candidate,
-                                      double peak_value) {
+                                      const SatelliteImage& candidate, double peak_value) {
     if (!reference.same_geometry(candidate)) {
-        throw std::invalid_argument("Les deux images doivent avoir les memes dimensions et nombre de bandes.");
+        throw std::invalid_argument(
+            "Les deux images doivent avoir les memes dimensions et nombre de bandes.");
     }
     ImageComparisonMetrics metrics;
     const auto& a = reference.raw_data();
@@ -333,8 +338,7 @@ ImageComparisonMetrics compare_images(const SatelliteImage& reference,
         const std::size_t px = reference.pixel_count();
         double cov = 0.0;
         for (std::size_t i = 0; i < px; ++i) {
-            cov += (static_cast<double>(pa[i]) - sa.mean) *
-                   (static_cast<double>(pb[i]) - sb.mean);
+            cov += (static_cast<double>(pa[i]) - sa.mean) * (static_cast<double>(pb[i]) - sb.mean);
         }
         cov /= static_cast<double>(px);
         const double num = (2.0 * sa.mean * sb.mean + c1) * (2.0 * cov + c2);

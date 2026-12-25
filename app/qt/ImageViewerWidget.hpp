@@ -7,10 +7,11 @@
 
 namespace rmtsensing::gui {
 
-/// Widget d'affichage interactif : zoom molette, pan souris, slider Avant/Apres et lecture de pixel.
+/// Widget d'affichage interactif : zoom molette, pan souris, slider Avant/Apres et lecture de
+/// pixel.
 class ImageViewerWidget final : public QWidget {
     Q_OBJECT
-public:
+  public:
     explicit ImageViewerWidget(QWidget* parent = nullptr);
 
     void setImages(const QImage& before, const QImage& after);
@@ -23,10 +24,10 @@ public:
     bool isSplitEnabled() const noexcept { return split_enabled_; }
     double splitRatio() const noexcept { return split_ratio_; }
 
-signals:
+  signals:
     void pixelHovered(int col, int row, bool inside);
 
-protected:
+  protected:
     void paintEvent(QPaintEvent* event) override;
     void wheelEvent(QWheelEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
@@ -34,7 +35,7 @@ protected:
     void mouseReleaseEvent(QMouseEvent* event) override;
     void leaveEvent(QEvent* event) override;
 
-private:
+  private:
     QRectF targetRect() const;
 
     QImage before_img_;

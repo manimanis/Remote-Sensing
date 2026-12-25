@@ -36,10 +36,10 @@ QImage to_qimage(const SatelliteImage& img) {
     const auto stats = img.compute_band_stats(0);
     const float hi = (stats.max <= 1.5 && stats.max > 0.0) ? 1.0f : 255.0f;
     const auto rgb = img.to_rgb8(0.0f, hi);
-    QImage qimg(static_cast<int>(img.width()), static_cast<int>(img.height()), QImage::Format_RGB888);
+    QImage qimg(static_cast<int>(img.width()), static_cast<int>(img.height()),
+                QImage::Format_RGB888);
     for (std::size_t r = 0; r < img.height(); ++r) {
-        std::memcpy(qimg.scanLine(static_cast<int>(r)),
-                    rgb.data() + r * img.width() * 3,
+        std::memcpy(qimg.scanLine(static_cast<int>(r)), rgb.data() + r * img.width() * 3,
                     img.width() * 3);
     }
     return qimg;
@@ -167,7 +167,8 @@ void MainWindow::setupUi() {
 void MainWindow::setupMenus() {
     auto* file_menu = menuBar()->addMenu(tr("&Fichier"));
     file_menu->addAction(tr("&Ouvrir..."), QKeySequence::Open, this, &MainWindow::openImage);
-    file_menu->addAction(tr("&Enregistrer sous..."), QKeySequence::Save, this, &MainWindow::saveImage);
+    file_menu->addAction(tr("&Enregistrer sous..."), QKeySequence::Save, this,
+                         &MainWindow::saveImage);
     file_menu->addSeparator();
     file_menu->addAction(tr("&Quitter"), QKeySequence::Quit, this, &QWidget::close);
 
@@ -177,7 +178,8 @@ void MainWindow::setupMenus() {
     edit_menu->addAction(tr("Restaurer l'original"), this, &MainWindow::restoreOriginal);
 
     auto* view_menu = menuBar()->addMenu(tr("&Affichage"));
-    view_menu->addAction(tr("Reinitialiser le zoom"), QKeySequence("Ctrl+0"), this, &MainWindow::resetZoom);
+    view_menu->addAction(tr("Reinitialiser le zoom"), QKeySequence("Ctrl+0"), this,
+                         &MainWindow::resetZoom);
     auto* aspect_action = view_menu->addAction(tr("Conserver le ratio d'aspect"));
     aspect_action->setCheckable(true);
     aspect_action->setChecked(true);
@@ -260,7 +262,8 @@ void MainWindow::undoStep() {
     undo_stack_.pop_back();
     renderImage();
     updateMetadataPanel();
-    status_label_->setText(tr("Annulation effectuee (%1 etat(s) restant(s))").arg(undo_stack_.size()));
+    status_label_->setText(
+        tr("Annulation effectuee (%1 etat(s) restant(s))").arg(undo_stack_.size()));
 }
 
 void MainWindow::redoStep() {
@@ -278,10 +281,14 @@ void MainWindow::applySelectedFilter() {
     try {
         QString spec = filter_combo_->currentData().toString();
         const double p = param_spin_->value();
-        if (spec == "gamma") spec = QString("gamma:%1").arg(p);
-        else if (spec == "sharpen") spec = QString("sharpen:%1,1.0").arg(p);
-        else if (spec == "clahe") spec = QString("clahe:8,8,%1").arg(p);
-        else if (spec == "adaptive_contrast") spec = QString("adaptive_contrast:3,%1,3.0").arg(p);
+        if (spec == "gamma")
+            spec = QString("gamma:%1").arg(p);
+        else if (spec == "sharpen")
+            spec = QString("sharpen:%1,1.0").arg(p);
+        else if (spec == "clahe")
+            spec = QString("clahe:8,8,%1").arg(p);
+        else if (spec == "adaptive_contrast")
+            spec = QString("adaptive_contrast:3,%1,3.0").arg(p);
 
         auto filter = create_filter_by_name(spec.toStdString());
         pushState(filter->apply(current_image_));
@@ -297,8 +304,10 @@ void MainWindow::runFullPipeline() {
         ProcessingPipeline pipe;
         CalibrationConfig cal;
         const QString cal_mode = calibration_combo_->currentData().toString();
-        if (cal_mode == "radiance") cal.mode = CalibrationConfig::Mode::Radiance;
-        else if (cal_mode == "toa_reflectance") cal.mode = CalibrationConfig::Mode::ToaReflectance;
+        if (cal_mode == "radiance")
+            cal.mode = CalibrationConfig::Mode::Radiance;
+        else if (cal_mode == "toa_reflectance")
+            cal.mode = CalibrationConfig::Mode::ToaReflectance;
         pipe.set_calibration(cal);
 
         AtmosphericCorrectionConfig atm;
@@ -334,21 +343,28 @@ void MainWindow::applySpectralIndex() {
             const int r = find_band_by_type(original_image_, BandType::Red);
             const int n = find_band_by_type(original_image_, BandType::NIR);
             const std::size_t rb = (r >= 0) ? static_cast<std::size_t>(r) : 0;
-            const std::size_t nb = (n >= 0) ? static_cast<std::size_t>(n)
-                                            : std::min<std::size_t>(1, original_image_.band_count() - 1);
+            const std::size_t nb = (n >= 0)
+                                       ? static_cast<std::size_t>(n)
+                                       : std::min<std::size_t>(1, original_image_.band_count() - 1);
             idx = compute_ndvi(original_image_, rb, nb);
             type = SpectralIndexType::NDVI;
         } else if (id == "ndwi") {
             const int g = find_band_by_type(original_image_, BandType::Green);
             const int n = find_band_by_type(original_image_, BandType::NIR);
-            const std::size_t gb = (g >= 0) ? static_cast<std::size_t>(g) : std::min<std::size_t>(1, original_image_.band_count() - 1);
-            const std::size_t nb = (n >= 0) ? static_cast<std::size_t>(n) : std::min<std::size_t>(2, original_image_.band_count() - 1);
+            const std::size_t gb = (g >= 0)
+                                       ? static_cast<std::size_t>(g)
+                                       : std::min<std::size_t>(1, original_image_.band_count() - 1);
+            const std::size_t nb = (n >= 0)
+                                       ? static_cast<std::size_t>(n)
+                                       : std::min<std::size_t>(2, original_image_.band_count() - 1);
             idx = compute_ndwi(original_image_, gb, nb);
             type = SpectralIndexType::NDWI;
         } else {
             const int n = find_band_by_type(original_image_, BandType::NIR);
             const int s = find_band_by_type(original_image_, BandType::SWIR2);
-            const std::size_t nb = (n >= 0) ? static_cast<std::size_t>(n) : std::min<std::size_t>(1, original_image_.band_count() - 1);
+            const std::size_t nb = (n >= 0)
+                                       ? static_cast<std::size_t>(n)
+                                       : std::min<std::size_t>(1, original_image_.band_count() - 1);
             const std::size_t sb = (s >= 0) ? static_cast<std::size_t>(s) : 0;
             idx = compute_nbr(original_image_, nb, sb);
             type = SpectralIndexType::NBR;
@@ -378,10 +394,14 @@ void MainWindow::showImageInfo() {
             .arg(current_image_.band_count())
             .arg(QString::fromStdString(m.sensor.empty() ? "inconnu" : m.sensor))
             .arg(QString::fromStdString(m.units))
-            .arg(m.projection.is_valid()
-                     ? QString("%1:%2").arg(QString::fromStdString(m.projection.authority)).arg(m.projection.epsg_code)
-                     : tr("non defini"))
-            .arg(bb.min_x).arg(bb.min_y).arg(bb.max_x).arg(bb.max_y));
+            .arg(m.projection.is_valid() ? QString("%1:%2")
+                                               .arg(QString::fromStdString(m.projection.authority))
+                                               .arg(m.projection.epsg_code)
+                                         : tr("non defini"))
+            .arg(bb.min_x)
+            .arg(bb.min_y)
+            .arg(bb.max_x)
+            .arg(bb.max_y));
 }
 
 void MainWindow::showRgbSplit() {
@@ -396,25 +416,18 @@ void MainWindow::showRgbSplit() {
     }
 }
 
-void MainWindow::toggleKeepAspect(bool checked) {
-    viewer_->setKeepAspect(checked);
-}
+void MainWindow::toggleKeepAspect(bool checked) { viewer_->setKeepAspect(checked); }
 
-void MainWindow::toggleSplitView(bool checked) {
-    viewer_->setSplitEnabled(checked);
-}
+void MainWindow::toggleSplitView(bool checked) { viewer_->setSplitEnabled(checked); }
 
-void MainWindow::resetZoom() {
-    viewer_->resetView();
-}
+void MainWindow::resetZoom() { viewer_->resetView(); }
 
 void MainWindow::updateHistogramDisplay() {
     histogram_widget_->setShowCumulative(cumulative_check_->isChecked());
 }
 
 void MainWindow::onPixelHovered(int col, int row, bool inside) {
-    if (!inside || current_image_.empty() ||
-        col < 0 || row < 0 ||
+    if (!inside || current_image_.empty() || col < 0 || row < 0 ||
         static_cast<std::size_t>(col) >= current_image_.width() ||
         static_cast<std::size_t>(row) >= current_image_.height()) {
         coord_label_->setText(tr("Px: - , -"));
@@ -426,12 +439,14 @@ void MainWindow::onPixelHovered(int col, int row, bool inside) {
     const std::size_t nb = std::min<std::size_t>(3, current_image_.band_count());
     for (std::size_t b = 0; b < nb; ++b) {
         if (b > 0) values += ",";
-        values += QString::number(current_image_.at(b, static_cast<std::size_t>(row),
-                                                    static_cast<std::size_t>(col)), 'f', 1);
+        values += QString::number(
+            current_image_.at(b, static_cast<std::size_t>(row), static_cast<std::size_t>(col)), 'f',
+            1);
     }
 
     coord_label_->setText(tr("Px(%1,%2) | Geo(%3, %4) | [%5]")
-                              .arg(col).arg(row)
+                              .arg(col)
+                              .arg(row)
                               .arg(geo.first, 0, 'f', 1)
                               .arg(geo.second, 0, 'f', 1)
                               .arg(values));
@@ -458,7 +473,10 @@ void MainWindow::updateMetadataPanel() {
     for (std::size_t b = 0; b < current_image_.band_count(); ++b) {
         const auto s = current_image_.compute_band_stats(b);
         txt += tr("B%1: min=%2 max=%3 mean=%4\n")
-                   .arg(b).arg(s.min, 0, 'f', 1).arg(s.max, 0, 'f', 1).arg(s.mean, 0, 'f', 1);
+                   .arg(b)
+                   .arg(s.min, 0, 'f', 1)
+                   .arg(s.max, 0, 'f', 1)
+                   .arg(s.mean, 0, 'f', 1);
     }
     metadata_text_->setPlainText(txt);
 }
